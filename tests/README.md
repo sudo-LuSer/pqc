@@ -67,9 +67,14 @@ A future module should include:
 
 ## Security scope of this ML-KEM integration
 
-The StreamPU tasks expose deterministic FIPS 203 internal inputs: KeyGen receives `d || z`
-(64 bytes), Encaps receives `m` (32 bytes). They do not generate randomness. Operational callers
-must supply fresh independent values from an approved CSPRNG. KATs and differential tests establish
-functional agreement only; they do not prove constant-time execution, memory erasure, peer
-authentication, or FIPS validation/certification. A branchless source expression is not proof of
-constant-time generated machine code.
+The StreamPU example obtains KeyGen's `d || z` (64 bytes) and Encaps' `m` (32 bytes) through
+the existing `RandomVector` module. Its `random_bytes()` implementation uses the OS CSPRNG
+(`getrandom` on Linux, `arc4random_buf` on macOS/BSD, `BCryptGenRandom` on Windows), propagates
+errors, and does not fall back to `mt19937`. The current `RandomVector<int>` representation stores
+each output byte as an integer in [0, 255]; ML-KEM validates and converts these values to `uint8_t`.
+The primitive `QMLKEM` methods remain deterministic for KAT and independent differential tests.
+
+KATs and differential tests establish functional agreement only; they do not prove constant-time
+execution, memory erasure, peer authentication, or FIPS validation/certification. A branchless
+source expression is not proof of constant-time generated machine code. Other legacy random helpers
+(`random_bits`, `fisher_yates`, and the fixed-weight samplers) have not all been audited as CSPRNGs.

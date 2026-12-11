@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config python3 python3-pip libntl-dev libgf2x-dev libflint-dev libgmp-dev libmpfr-dev
+          sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config python3 python3-venv python3-pip libntl-dev libgf2x-dev libflint-dev libgmp-dev libmpfr-dev
       - name: Configure
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DSPU_TESTS=OFF -DSPU_STACKTRACE=OFF
@@ -34,7 +34,9 @@ jobs:
       - name: CTest regression suite
         run: ctest --test-dir build --output-on-failure
       - name: Install independent Python implementation
-        run: python3 -m pip install --user kyber-py
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install kyber-py
       - name: Differential ML-KEM-768 test
         run: |
-          python3 tests/mlkem/verify_mlkem.py --include-dir include --source-file src/Tools/MLKEM/q_ml_kem.cpp --n 300 --seed 20261211
+          .venv/bin/python tests/mlkem/verify_mlkem.py --include-dir include --source-file src/Tools/MLKEM/q_ml_kem.cpp --n 300 --seed 20261211

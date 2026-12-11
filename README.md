@@ -48,10 +48,16 @@ The `pqc-mlkem` example composes KeyGen -> Encaps -> Decaps in one StreamPU sequ
 that both parties derive the same shared secret. It uses deterministic inputs for reproducibility;
 it is not a network protocol and it does not authenticate a peer.
 
-**Randomness contract:** modules receive randomness as explicit inputs. Callers must provide fresh
-independent `d`, `z`, and `m` values from an approved CSPRNG in operational use. Fixed values in
-examples/tests are reproducibility fixtures only. There is no implicit `/dev/urandom` fallback
-in the StreamPU API.
+**Randomness contract:** the `pqc-mlkem` example uses the existing `RandomVector` module
+for `d || z` and `m`. Its `random_bytes()` backend obtains bytes from the operating-system CSPRNG:
+Linux `getrandom()`, macOS/BSD `arc4random_buf()`, or Windows `BCryptGenRandom()`.
+The existing `RandomVector<int>` socket type is preserved; ML-KEM validates each value is in
+[0, 255] and converts it to a byte before calling the deterministic FIPS 203 interface.
+
+These values are generated once per graph execution, not in an AES/video `work()` loop. CSPRNG
+failures are propagated as exceptions; there is no fallback to `mt19937` for ML-KEM coins.
+The generic `random_bits()`, BIKE/CM fixed-weight samplers, and other legacy random helpers have
+not all been audited or upgraded by this change.
 
 ## Security scope
 

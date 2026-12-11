@@ -45,8 +45,8 @@ Three StreamPU tasks expose the FIPS 203 internal deterministic interfaces:
 | `MLKEM_Decaps` | `dk` (2400 bytes), `ct` (1088 bytes) | `ss` (32 bytes) |
 
 The `pqc-mlkem` example composes KeyGen -> Encaps -> Decaps in one StreamPU sequence and checks
-that both parties derive the same shared secret. It uses deterministic inputs for reproducibility;
-it is not a network protocol and it does not authenticate a peer.
+that both parties derive the same shared secret. It obtains `d || z` and `m` from the
+CSPRNG-backed `RandomVector` module; it is not a network protocol and it does not authenticate a peer.
 
 **Randomness contract:** the `pqc-mlkem` example uses the existing `RandomVector` module
 for `d || z` and `m`. Its `random_bytes()` backend obtains bytes from the operating-system CSPRNG:

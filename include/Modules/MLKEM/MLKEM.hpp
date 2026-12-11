@@ -16,7 +16,7 @@ public:
     MLKEM_KeyGen();
     virtual ~MLKEM_KeyGen();
 protected:
-    virtual void keygen(const uint8_t* coins, uint8_t* ek, uint8_t* dk, const size_t frame_id);
+    virtual void keygen(const int* coins, uint8_t* ek, uint8_t* dk, const size_t frame_id);
 };
 
 class MLKEM_Encaps : public Stateful
@@ -25,7 +25,7 @@ public:
     MLKEM_Encaps();
     virtual ~MLKEM_Encaps();
 protected:
-    virtual void encaps(const uint8_t* ek, const uint8_t* coins, uint8_t* ct,
+    virtual void encaps(const uint8_t* ek, const int* coins, uint8_t* ct,
                         uint8_t* ss, const size_t frame_id);
 };
 

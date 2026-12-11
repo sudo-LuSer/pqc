@@ -55,7 +55,14 @@ int random_suitable_integer(const int len)
     while (1)
     {
         res = n_randprime(state, len, 0);
-        fq_nmod_ctx_init_ui(ctx, res, 1, "x");
+        // FLINT 3.0 exposes the fmpz_t initializer under this name;
+        // FLINT 3.1+ also keeps it for source compatibility while adding
+        // the faster fq_nmod_ctx_init_ui overload.
+        fmpz_t prime;
+        fmpz_init(prime);
+        fmpz_set_ui(prime, static_cast<ulong>(res));
+        fq_nmod_ctx_init(ctx, prime, 1, "x");
+        fmpz_clear(prime);
         fq_nmod_init(a, ctx);
         fq_nmod_set_ui(a, 2, ctx);
         if (fq_nmod_is_primitive(a, ctx))

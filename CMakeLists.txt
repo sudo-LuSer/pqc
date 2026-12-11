@@ -52,10 +52,10 @@ add_library(pqc-static-lib STATIC ${COMMON_SRC})
 target_include_directories(pqc-static-lib PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/pqc>)
-target_link_libraries(pqc-static-lib ${PQC_SPU_LIB})
+target_link_libraries(pqc-static-lib PUBLIC ${PQC_SPU_LIB})
 target_link_libraries(pqc-static-lib PUBLIC PkgConfig::FLINT PkgConfig::GF2X)
 target_include_directories(pqc-static-lib PUBLIC "$ENV{NTL_DIR}/include")
-target_link_libraries(pqc-static-lib ${NTL_STATIC_LIBRARY})
+target_link_libraries(pqc-static-lib PUBLIC ${NTL_STATIC_LIBRARY})
 
 
 if(WIN32)

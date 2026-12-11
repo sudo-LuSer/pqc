@@ -4,6 +4,7 @@
 #include <vector>
 #define private public
 #include <Tools/MLKEM/q_ml_kem.hpp>
+#include <Tools/tools.hpp>
 #undef private
 #include <fips203_mlkem768_vectors.hpp>
 
@@ -46,6 +47,20 @@ std::vector<uint8_t> from_hex(const std::string& hex) {
         out.push_back(static_cast<uint8_t>((digit(hex[i]) << 4) | digit(hex[i + 1])));
     }
     return out;
+}
+
+void test_random_bytes_csprng_contract() {
+    std::vector<int> bytes(1024, -1);
+    random_bytes(bytes.data(), static_cast<int>(bytes.size()));
+    for (int value : bytes) {
+        require(value >= 0 && value <= 255,
+                "RandomVector random_bytes output is not byte-valued");
+    }
+    random_bytes(nullptr, 0);
+    require_throws([] { random_bytes(nullptr, 1); },
+                   "random_bytes accepted a null output pointer");
+    require_throws([] { int dummy = 0; random_bytes(&dummy, -1); },
+                   "random_bytes accepted a negative output length");
 }
 
 void test_fips202_primitives_and_ntt_roundtrip() {
@@ -120,6 +135,8 @@ void test_fips203_mlkem768_known_answers() {
 
 int main() {
     try {
+        test_random_bytes_csprng_contract();
+        std::cout << "OS CSPRNG / RandomVector byte contract: PASS\\n";
         test_fips202_primitives_and_ntt_roundtrip();
         std::cout << "FIPS 202 primitives and NTT round-trip: PASS\n";
         test_fips203_mlkem768_known_answers();

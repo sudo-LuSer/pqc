@@ -3,6 +3,8 @@
 #include <cerrno>
 #include <limits>
 #include <stdexcept>
+#include <cstdint>
+#include <vector>
 
 #if defined(_WIN32)
     #ifndef WIN32_LEAN_AND_MEAN
@@ -11,6 +13,7 @@
     #include <windows.h>
     #include <bcrypt.h>
 #elif defined(__linux__)
+    #include <sys/types.h>
     #include <sys/random.h>
 #elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
     #include <stdlib.h>

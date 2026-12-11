@@ -61,6 +61,10 @@ target_link_libraries(pqc-static-lib ${NTL_STATIC_LIBRARY})
 target_link_options(pqc-static-lib PUBLIC ${FLINT_STATIC_LDFLAGS})
 target_link_options(pqc-static-lib PUBLIC ${GF2X_STATIC_LDFLAGS})
 
+if(WIN32)
+    target_link_libraries(pqc-static-lib PUBLIC bcrypt)
+endif()
+
 set_target_properties(pqc-static-lib PROPERTIES OUTPUT_NAME "pqc")
 
 install(TARGETS pqc-static-lib

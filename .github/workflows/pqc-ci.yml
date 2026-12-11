@@ -30,7 +30,9 @@ jobs:
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DSPU_TESTS=OFF -DSPU_STACKTRACE=OFF
       - name: Build all algorithms and examples
-        run: pkg-config --libs flint && pkg-config --libs gf2x
+        run: |
+          pkg-config --libs flint
+          pkg-config --libs gf2x
           cmake --build build --parallel 2 --verbose
       - name: CTest regression suite
         run: ctest --test-dir build --output-on-failure

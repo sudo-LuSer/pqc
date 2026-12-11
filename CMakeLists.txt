@@ -51,7 +51,7 @@ add_library(pqc-static-lib STATIC ${COMMON_SRC})
 
 target_include_directories(pqc-static-lib PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/pqc}>)
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/pqc>)
 target_link_libraries(pqc-static-lib ${PQC_SPU_LIB})
 target_link_libraries(pqc-static-lib ${FLINT_STATIC_LIBRARIES})
 target_link_libraries(pqc-static-lib ${GF2X_STATIC_LIBRARIES})
@@ -101,8 +101,17 @@ if(BUILD_TESTING)
     target_include_directories(pqc-mlkem-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors)
     target_compile_features(pqc-mlkem-tests PRIVATE cxx_std_17)
     target_link_libraries(pqc-mlkem-tests PRIVATE pqc-static-lib)
+    add_test(NAME bike-level1-roundtrip COMMAND pqc-bike --level 1)
+    add_test(NAME classic-mceliece-level1-roundtrip COMMAND pqc-cm --level 1)
+    add_test(NAME hqc-level1-roundtrip COMMAND pqc-hqc --level 1)
     add_test(NAME mlkem-fips203-kats COMMAND pqc-mlkem-tests)
     add_test(NAME mlkem-streampu-roundtrip COMMAND pqc-mlkem)
-    set_tests_properties(mlkem-fips203-kats mlkem-streampu-roundtrip PROPERTIES TIMEOUT 180)
+    set_tests_properties(
+        bike-level1-roundtrip
+        classic-mceliece-level1-roundtrip
+        hqc-level1-roundtrip
+        mlkem-fips203-kats
+        mlkem-streampu-roundtrip
+        PROPERTIES TIMEOUT 180)
 endif()
 

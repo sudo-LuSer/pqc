@@ -37,6 +37,9 @@ pkg_check_modules(FLINT REQUIRED flint)
 pkg_check_modules(GF2X REQUIRED gf2x)
 
 # ##########
+message(STATUS "FLINT libraries: ${FLINT_LIBRARIES}; dirs: ${FLINT_LIBRARY_DIRS}; ldflags: ${FLINT_LDFLAGS}")
+message(STATUS "GF2X libraries: ${GF2X_LIBRARIES}; dirs: ${GF2X_LIBRARY_DIRS}; ldflags: ${GF2X_LDFLAGS}")
+
 # NTL
 find_library(NTL_STATIC_LIBRARY ntl PATHS "$ENV{NTL_DIR}/lib")
 

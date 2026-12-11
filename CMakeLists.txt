@@ -33,8 +33,8 @@ endif()
 
 # Flint lib
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(FLINT REQUIRED IMPORTED_TARGET flint)
-pkg_check_modules(GF2X REQUIRED IMPORTED_TARGET gf2x)
+pkg_check_modules(FLINT REQUIRED flint)
+pkg_check_modules(GF2X REQUIRED gf2x)
 
 # ##########
 # NTL
@@ -53,7 +53,10 @@ target_include_directories(pqc-static-lib PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/pqc>)
 target_link_libraries(pqc-static-lib PUBLIC ${PQC_SPU_LIB})
-target_link_libraries(pqc-static-lib PUBLIC PkgConfig::FLINT PkgConfig::GF2X)
+target_include_directories(pqc-static-lib PUBLIC ${FLINT_INCLUDE_DIRS} ${GF2X_INCLUDE_DIRS})
+target_link_directories(pqc-static-lib PUBLIC ${FLINT_LIBRARY_DIRS} ${GF2X_LIBRARY_DIRS})
+target_link_libraries(pqc-static-lib PUBLIC ${FLINT_LIBRARIES} ${GF2X_LIBRARIES})
+target_link_options(pqc-static-lib PUBLIC ${FLINT_LDFLAGS_OTHER} ${GF2X_LDFLAGS_OTHER})
 target_include_directories(pqc-static-lib PUBLIC "$ENV{NTL_DIR}/include")
 target_link_libraries(pqc-static-lib PUBLIC ${NTL_STATIC_LIBRARY})
 

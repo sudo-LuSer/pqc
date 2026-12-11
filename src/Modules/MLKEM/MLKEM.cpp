@@ -56,7 +56,7 @@ MLKEM_Encaps::MLKEM_Encaps() : Stateful()
     {
         static_cast<MLKEM_Encaps&>(module).encaps(
             static_cast<const uint8_t*>(task[ek].get_dataptr()),
-            static_cast<const uint8_t*>(task[coins].get_dataptr()),
+            static_cast<const int*>(task[coins].get_dataptr()),
             static_cast<uint8_t*>(task[ct].get_dataptr()),
             static_cast<uint8_t*>(task[ss].get_dataptr()), frame_id);
         return 0;

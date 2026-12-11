@@ -58,7 +58,7 @@ target_include_directories(pqc-static-lib PUBLIC
 target_link_libraries(pqc-static-lib PUBLIC ${PQC_SPU_LIB})
 target_include_directories(pqc-static-lib PUBLIC ${FLINT_INCLUDE_DIRS} ${GF2X_INCLUDE_DIRS})
 target_link_directories(pqc-static-lib PUBLIC ${FLINT_LIBRARY_DIRS} ${GF2X_LIBRARY_DIRS})
-target_link_libraries(pqc-static-lib PUBLIC ${FLINT_LIBRARIES} ${GF2X_LIBRARIES})
+target_link_libraries(pqc-static-lib PUBLIC flint ${FLINT_LIBRARIES} ${GF2X_LIBRARIES})
 target_link_options(pqc-static-lib PUBLIC ${FLINT_LDFLAGS_OTHER} ${GF2X_LDFLAGS_OTHER})
 target_include_directories(pqc-static-lib PUBLIC "$ENV{NTL_DIR}/include")
 target_link_libraries(pqc-static-lib PUBLIC ${NTL_STATIC_LIBRARY})

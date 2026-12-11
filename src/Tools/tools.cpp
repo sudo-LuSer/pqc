@@ -1,6 +1,22 @@
 #include <iostream>
 #include <random>
-#include <unistd.h> 
+#include <cerrno>
+#include <limits>
+#include <stdexcept>
+
+#if defined(_WIN32)
+    #ifndef WIN32_LEAN_AND_MEAN
+        #define WIN32_LEAN_AND_MEAN
+    #endif
+    #include <windows.h>
+    #include <bcrypt.h>
+#elif defined(__linux__)
+    #include <sys/random.h>
+#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
+    #include <stdlib.h>
+#else
+    #error "No supported operating-system CSPRNG is configured for this platform"
+#endif
 
 #include <immintrin.h>  // For _mm_popcnt_u64 
 #include <bitset>       // For std::popcount 
@@ -191,19 +207,55 @@ void random_bits(int *res, const int len)
 
 void random_bytes(int *res, const int len)
 {
-    int ind = 0;
-    int count_loop = 0;
-    int a;
+    if (len < 0 || (len > 0 && res == nullptr))
+        throw std::invalid_argument("random_bytes: invalid output buffer or length");
+    if (len == 0)
+        return;
 
-    // rand with mersenne
-    std::random_device rd;
-    std::mt19937 rand_gen(rd());
-    std::uniform_int_distribution<std::mt19937::result_type> dis(0, 255);
+    std::vector<uint8_t> bytes(static_cast<size_t>(len));
 
-    for (int i = 0; i < len; ++i)
+#if defined(_WIN32)
+    size_t offset = 0;
+    while (offset < bytes.size())
     {
-        res[i] = dis(rand_gen);
+        const size_t remaining = bytes.size() - offset;
+        const ULONG chunk = static_cast<ULONG>(
+            remaining > static_cast<size_t>(std::numeric_limits<ULONG>::max())
+                ? std::numeric_limits<ULONG>::max()
+                : remaining);
+        const NTSTATUS status = BCryptGenRandom(
+            nullptr, reinterpret_cast<PUCHAR>(bytes.data() + offset),
+            chunk, BCRYPT_USE_SYSTEM_PREFERRED_RNG);
+        if (status < 0)
+            throw std::runtime_error("BCryptGenRandom failed");
+        offset += chunk;
     }
+#elif defined(__linux__)
+    size_t offset = 0;
+    while (offset < bytes.size())
+    {
+        const size_t remaining = bytes.size() - offset;
+        const size_t chunk = remaining > static_cast<size_t>(std::numeric_limits<ssize_t>::max())
+            ? static_cast<size_t>(std::numeric_limits<ssize_t>::max())
+            : remaining;
+        const ssize_t received = getrandom(bytes.data() + offset, chunk, 0);
+        if (received < 0)
+        {
+            if (errno == EINTR)
+                continue;
+            throw std::runtime_error("getrandom failed");
+        }
+        if (received == 0)
+            throw std::runtime_error("getrandom returned no bytes");
+        offset += static_cast<size_t>(received);
+    }
+#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
+    arc4random_buf(bytes.data(), bytes.size());
+#endif
+
+    // Preserve RandomVector<int>: each byte is stored in one integer slot.
+    for (int i = 0; i < len; ++i)
+        res[i] = static_cast<int>(bytes[static_cast<size_t>(i)]);
 }
 
 /* **************************************************************************** */

@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.22.1)
 
 project (pqc LANGUAGES CXX)
 
+include(CTest)
+
 # set CMAKE_INSTALL_BINDIR, CMAKE_INSTALL_LIBDIR, CMAKE_INSTALL_INCLUDEDIR and CMAKE_INSTALL_DATAROOTDIR variables
 include(GNUInstallDirs)
 
@@ -87,6 +89,20 @@ target_link_libraries(pqc-cm PRIVATE pqc-static-lib)
 add_executable(pqc-hqc ${CMAKE_CURRENT_SOURCE_DIR}/examples/main_hqc.cpp)
 target_link_libraries(pqc-hqc PRIVATE pqc-static-lib)
 
-install(TARGETS pqc-bike pqc-cm pqc-hqc DESTINATION "${CMAKE_INSTALL_LIBDIR}/pqc/examples"
+add_executable(pqc-mlkem ${CMAKE_CURRENT_SOURCE_DIR}/examples/main_mlkem.cpp)
+target_link_libraries(pqc-mlkem PRIVATE pqc-static-lib)
+
+install(TARGETS pqc-bike pqc-cm pqc-hqc pqc-mlkem
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/pqc/examples"
     COMPONENT examples)
+
+if(BUILD_TESTING)
+    add_executable(pqc-mlkem-tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/mlkem/test_ml_kem.cpp)
+    target_include_directories(pqc-mlkem-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors)
+    target_compile_features(pqc-mlkem-tests PRIVATE cxx_std_17)
+    target_link_libraries(pqc-mlkem-tests PRIVATE pqc-static-lib)
+    add_test(NAME mlkem-fips203-kats COMMAND pqc-mlkem-tests)
+    add_test(NAME mlkem-streampu-roundtrip COMMAND pqc-mlkem)
+    set_tests_properties(mlkem-fips203-kats mlkem-streampu-roundtrip PROPERTIES TIMEOUT 180)
+endif()
 

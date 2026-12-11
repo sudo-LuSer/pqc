@@ -2,9 +2,9 @@
 #include <cstdint>
 #include <utility>
 #include <vector>
+#include <Tools/tools.hpp>
 #define private public
 #include <Tools/MLKEM/q_ml_kem.hpp>
-#include <Tools/tools.hpp>
 #undef private
 #include <fips203_mlkem768_vectors.hpp>
 
@@ -136,7 +136,7 @@ void test_fips203_mlkem768_known_answers() {
 int main() {
     try {
         test_random_bytes_csprng_contract();
-        std::cout << "OS CSPRNG / RandomVector byte contract: PASS\\n";
+        std::cout << "OS CSPRNG / RandomVector byte contract: PASS\n";
         test_fips202_primitives_and_ntt_roundtrip();
         std::cout << "FIPS 202 primitives and NTT round-trip: PASS\n";
         test_fips203_mlkem768_known_answers();
